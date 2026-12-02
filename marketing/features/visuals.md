@@ -5,7 +5,7 @@
 
 ## Anywhere
 - **Moment:** your sentence lands where you're already typing.
-- **Frame (4:3):** (1) a one-line message field with its caret, (2) the pill with live bars just below it, (3) the landed sentence: "Running five minutes late, start without me."
+- **Frame (4:3):** (1) a one-line message field with its caret, (2) the pill with live bars just below it; after the beat, (3) the landed sentence: "Running five minutes late, start without me."
 - **Motion:** one beat — the pill fades out, the whole sentence appears at the caret.
 - **Not in it:** app logos, message list, keys, timer.
 
@@ -17,7 +17,7 @@
 
 ## Hands-free
 - **Moment:** a long thought, no keys held, lands whole.
-- **Frame (4:3):** (1) a plain note with its caret, (2) the locked pill just below it, (3) a landed three-line paragraph.
+- **Frame (4:3):** (1) a plain note with its caret, (2) the locked pill just below it; after the beat, (3) a landed three-line paragraph.
 - **Motion:** one beat — the pill fades out, the paragraph appears whole, never word by word.
 - **Not in it:** keyboard or key glyphs, timer.
 

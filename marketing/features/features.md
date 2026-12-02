@@ -33,12 +33,4 @@ Tap ⌥⌘V and think out loud. Tap again. The whole paragraph lands at once.
 
 **Proof:** T4 · **Picture:** [visuals.md → Hands-free](visuals.md#hands-free)
 
----
-
-| | One-liner before → after | Description before → after |
-|---|---|---|
-| Anywhere | 8 → 8 | 29 → 17 |
-| Private | 6 → 8 | 31 → 18 |
-| Hands-free | 8 → 8 | 25 → 14 |
-| History | 3 → cut | 25 → cut |
-| **Whole file** | **916 → 149** | |
+History was cut — see [user-jobs.md](user-jobs.md).
