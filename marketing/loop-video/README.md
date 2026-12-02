@@ -7,7 +7,8 @@ Story and storyboard: `updates/2026-12-02 LOOP VIDEO - OPEN/`.
 
 | File | What it is |
 |---|---|
-| `loop.mov` | Master: ProRes 422 HQ, 10-bit, BT.709. Use for editing and keynote. |
+| `loop.mov` | QuickTime, H.264 High, crf 14 (near-lossless), BT.709. Use for Keynote and slides. |
+| `build/master_prores.mov` | ProRes 422 HQ 10-bit master (~400 MB; not in git, made by the render). Use for editing. |
 | `loop.mp4` | H.264 for the web, slides and social media (faststart). |
 | `loop.webm` | VP9 for the web (smaller). |
 | `poster.png` | Frame 0, the still shown before the video plays. |
@@ -33,6 +34,11 @@ node render.js --frame 0 900 1500                # check stills → build/frame_
 node render.js                                   # full render → loop.mov, loop.mp4, loop.webm, poster.png
 node tools/symbols.js                            # only if SF Symbol assets need regenerating
 ```
+
+The full render runs in resumable steps; you can also run them one at a time:
+`--chunk 0` … `--chunk 6` (240 frames each → `build/seg_NN.mov`; finished chunks are skipped),
+`--assemble` (ProRes master + `loop.mov` + seam check), `--mp4`, `--webm`, `--sizes`.
+Delete `build/seg_*.mov` after changing `scene.html`.
 
 The full render prints a seam check: the PSNR of virtual frame 1680 against frame 0. A value of `inf` means
 identical frames and a perfect loop. You need ffmpeg on your PATH.
