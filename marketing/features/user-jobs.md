@@ -42,11 +42,11 @@ No renames, no merges. The names already say the job in one word.
 
 ## Picture moment per kept feature
 
-One activity each. Nothing else in the frame.
+At most two beats each. Nothing else in the frame. The pill disappears as the text lands (`RecordingHUD` hides on insert), so they never appear together.
 
-- **Anywhere** — mic pill over a single Slack message field, the sentence just landed at the caret.
-- **Private** — Wi-Fi struck through (`wifi.slash`) beside the green checkmark, the words still landing.
-- **Hands-free** — recording HUD with lock glyph and red bars over a note, a long paragraph landing, no keys on screen.
+- **Anywhere**: red-bar pill over one Slack message field, then the pill is gone and the sentence sits at the caret.
+- **Private**: the sentence has landed. In the menu bar, the app's green checkmark sits next to macOS's own Wi-Fi-off icon.
+- **Hands-free**: the locked pill (lock glyph + red bars) over a note, no keys pressed, then the whole paragraph lands at once.
 
 ## Watch out (claims that could break trust)
 
@@ -58,6 +58,8 @@ One activity each. Nothing else in the frame.
 - **Speed numbers** ("in 0.2 s", "instant") — never measured (truth sheet). Pictures show text landing, no timer.
 - **Hands-free picture** — the paragraph must land *at once* when you stop, not word by word (T4); no typewriter effect.
 - **Private picture** — the checkmark must be the app's real glyph, not a generic "secure" shield or lock.
+  The Wi-Fi-off icon is the Mac's own, not the app's. Never draw it inside the pill.
+- **Pill and landed text in one frame**: the app never shows both at once. Don't fake it.
 
 ## Open questions
 
