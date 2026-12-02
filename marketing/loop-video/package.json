@@ -1,0 +1,13 @@
+{
+  "name": "voice-dictator-loop-video",
+  "private": true,
+  "description": "Scripted, frame-exact render of the 28 s 'Just say it.' demo loop.",
+  "scripts": {
+    "symbols": "node tools/symbols.js",
+    "frame": "node render.js --frame",
+    "render": "node render.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

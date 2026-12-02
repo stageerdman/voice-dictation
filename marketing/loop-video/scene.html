@@ -1,0 +1,610 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Voice Dictator — "Just say it." loop scene</title>
+<!--
+  Frame-exact scene for the 28 s loop. Nothing animates on its own: render.js
+  calls window.renderFrame(f) for f = 0..1679 and screenshots each frame.
+  Stage = a simulated 1440×810 pt Mac screen drawn at 4/3 into 1920×1080.
+  Product visuals (HUD, menu-bar glyph states, icon) follow the real code:
+  Sources/VoiceDictation/App/RecordingHUD.swift, MenuBarController.swift,
+  scripts/make-icon.swift. SF Symbols / icon PNGs come from tools/symbols.js.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B0B14; }
+  body { font-family: -apple-system, "SF Pro Text", "SF Pro", system-ui, sans-serif;
+         -webkit-font-smoothing: antialiased; color: #fff; }
+
+  #bg { position: absolute; inset: 0;
+        background:
+          radial-gradient(1100px 700px at 50% 18%, rgba(70,72,170,0.20), rgba(70,72,170,0) 70%),
+          linear-gradient(180deg, #1A1C3D 0%, #0B0B14 100%); }
+
+  /* ---------- stage (camera) ---------- */
+  #cam, #mbLayer { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; }
+  #mbLayer { height: 24px; }
+
+  .sym { display: inline-block; background: currentColor;
+         -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+
+  /* ---------- menu bar ---------- */
+  #menubar { position: absolute; inset: 0; height: 24px; display: flex; align-items: center;
+             padding: 0 10px 0 18px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.92);
+             background: rgba(16,16,28,0.62); backdrop-filter: blur(20px) saturate(160%);
+             box-shadow: inset 0 -0.5px 0 rgba(255,255,255,0.06); }
+  #menubar .apple { font-size: 15px; margin-right: 18px; position: relative; top: -1px; }
+  #menubar .app { font-weight: 700; margin-right: 18px; }
+  #menubar .m { margin-right: 18px; }
+  #menubar .right { margin-left: auto; display: flex; align-items: center; height: 24px; }
+  #menubar .si { display: flex; align-items: center; justify-content: center; height: 24px; margin: 0 9px; }
+  #menubar .clock { margin: 0 6px 0 9px; }
+  #vdGlyph { width: 19px; height: 20px; }
+
+  /* ---------- windows ---------- */
+  .win { position: absolute; left: 190px; top: 156px; width: 1060px; height: 504px;
+         border-radius: 12px; background: #1E1E1E; overflow: hidden;
+         box-shadow: 0 0 0 0.5px rgba(0,0,0,0.9), inset 0 0 0 0.5px rgba(255,255,255,0.13),
+                     0 24px 70px rgba(0,0,0,0.55), 0 6px 18px rgba(0,0,0,0.35); }
+  .tl { position: absolute; left: 20px; top: 20px; display: flex; gap: 8px; z-index: 3; }
+  .tl i { width: 12px; height: 12px; border-radius: 50%; display: block;
+          box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25); }
+  .tl i:nth-child(1) { background: #FF5F57; } .tl i:nth-child(2) { background: #FEBC2E; } .tl i:nth-child(3) { background: #28C840; }
+  .toolbar { position: absolute; left: 0; right: 0; top: 0; height: 52px; background: #2A2A2C;
+             box-shadow: 0 0.5px 0 rgba(0,0,0,0.6), inset 0 -0.5px 0 rgba(255,255,255,0.04);
+             display: flex; align-items: center; color: rgba(255,255,255,0.86); font-size: 13px; }
+  .tbtitle { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; font-size: 13px; }
+  .tbsub { display: block; font-weight: 400; font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+  .caret { display: inline-block; width: 2px; height: 1.2em; background: #EDEDF0; vertical-align: -0.24em;
+           margin-left: 1px; margin-right: -3px; border-radius: 1px; }
+
+  /* chat */
+  #chat .msgs { position: absolute; left: 0; right: 0; top: 52px; bottom: 60px; padding: 18px 22px; }
+  .stamp { text-align: center; font-size: 11px; color: rgba(255,255,255,0.45); margin-bottom: 12px; }
+  .bubble { display: inline-block; max-width: 62%; padding: 8px 14px; border-radius: 18px;
+            font-size: 15px; line-height: 20px; }
+  .in { background: #3A3A3C; color: #fff; }
+  .out { background: #0A84FF; color: #fff; }
+  #outRow { position: absolute; right: 22px; top: 98px; }
+  .delivered { text-align: right; font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 4px; margin-right: 4px; }
+  #chat .composer { position: absolute; left: 0; right: 0; bottom: 0; height: 60px; padding: 12px 20px; }
+  #chat .field { height: 34px; border-radius: 17px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
+                 padding: 0 14px; display: flex; align-items: center; font-size: 15px; white-space: nowrap; }
+  .ph { color: rgba(255,255,255,0.32); margin-left: 3px; }
+
+  /* mail */
+  #mail .hdr { position: absolute; left: 0; right: 0; top: 52px; font-size: 13px; }
+  #mail .row { height: 36px; display: flex; align-items: center; padding: 0 22px;
+               box-shadow: inset 0 -0.5px 0 rgba(255,255,255,0.1); color: rgba(255,255,255,0.88); }
+  #mail .row b { font-weight: 400; color: rgba(255,255,255,0.45); width: 66px; }
+  .token { background: rgba(10,132,255,0.22); color: #6CB4FF; padding: 2px 8px; border-radius: 6px; }
+  #mail .body { position: absolute; left: 0; right: 0; top: 160px; padding: 0 22px; font-size: 15px; line-height: 22px; }
+  .quote { margin-top: 26px; color: rgba(255,255,255,0.5); font-size: 14px; line-height: 20px; }
+  .quote .qb { border-left: 2px solid rgba(10,132,255,0.6); padding-left: 12px; margin-top: 8px; color: rgba(255,255,255,0.62); }
+
+  /* code */
+  #code { background: #1C1C21; }
+  #code .tabs { position: absolute; left: 92px; bottom: 0; height: 36px; display: flex; align-items: flex-end; }
+  #code .tab { height: 32px; padding: 0 16px; display: flex; align-items: center; gap: 8px; font-size: 12px;
+               background: #1C1C21; border-radius: 8px 8px 0 0; color: rgba(255,255,255,0.9); }
+  #code .tab.dim { background: transparent; color: rgba(255,255,255,0.45); }
+  #code .ed { position: absolute; left: 0; right: 0; top: 52px; padding-top: 18px;
+              font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 14px; line-height: 24px; }
+  #code .ln { display: flex; white-space: pre; }
+  #code .ln .n { width: 60px; text-align: right; padding-right: 22px; color: rgba(255,255,255,0.28); }
+  #code .ln.cur { background: rgba(255,255,255,0.045); }
+  #code .ln.cur .n { color: rgba(255,255,255,0.7); }
+  .k { color: #F47FB8; } .s { color: #F2A36B; } .f { color: #7CC7F5; } .t { color: #9FDDB0; } .c { color: #7F8C98; }
+
+  /* notes */
+  #notes .side { position: absolute; left: 0; top: 0; bottom: 0; width: 240px; background: #262628;
+                 box-shadow: inset -0.5px 0 0 rgba(0,0,0,0.6); padding-top: 60px; }
+  #notes .side .tools { position: absolute; top: 18px; left: 92px; display: flex; gap: 16px; color: rgba(255,255,255,0.55); }
+  .group { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.4); padding: 8px 20px 6px; }
+  .note { margin: 0 10px; padding: 9px 12px; border-radius: 8px; font-size: 13px; }
+  .note b { display: block; font-weight: 600; color: rgba(255,255,255,0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note span { display: block; font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note.sel { background: rgba(255,255,255,0.11); }
+  #notes .main { position: absolute; left: 240px; right: 0; top: 0; bottom: 0; }
+  #notes .ntool { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center;
+                  justify-content: flex-end; gap: 22px; padding-right: 24px; color: rgba(255,255,255,0.55); }
+  #notes .doc { position: absolute; left: 0; right: 0; top: 52px; padding: 10px 48px; }
+  #notes .date { text-align: center; font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 14px; }
+  #notes h1 { font-size: 26px; line-height: 34px; font-weight: 700; min-height: 34px; }
+  #notes p { font-size: 15px; line-height: 23px; min-height: 23px; margin-top: 10px; color: rgba(255,255,255,0.92); max-width: 720px; }
+
+  /* ---------- HUD (RecordingHUD.swift) ---------- */
+  #hud { position: absolute; left: 664px; top: 678px; width: 112px; height: 36px; border-radius: 18px;
+         background: rgba(44,44,48,0.42); backdrop-filter: blur(24px) saturate(180%);
+         box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.45), 0 0 1px rgba(0,0,0,0.6);
+         display: flex; align-items: center; justify-content: center; }
+  #hudRec { display: flex; align-items: center; gap: 6px; }
+  #hudLock { width: 10px; height: 12px; color: rgba(235,235,245,0.6); }
+  #bars { display: flex; align-items: center; gap: 3px; height: 20px; }
+  #bars i { display: block; width: 3px; border-radius: 1.5px; background: #FF453A; }
+  #hudDots { position: relative; width: 18px; height: 7px; }
+  #hudDots .d { position: absolute; top: 0; height: 7px; color: rgba(235,235,245,0.6);
+                background: currentColor; -webkit-mask: url(assets/ellipsis.png) 0 0 / 18px 7px no-repeat; }
+
+  /* ---------- overlay (frame px) ---------- */
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+  .super { position: absolute; left: 0; right: 0; top: 120px; text-align: center;
+           font-family: -apple-system, "SF Pro Display", system-ui; font-size: 56px; line-height: 68px;
+           font-weight: 600; letter-spacing: -0.5px; text-shadow: 0 2px 18px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.4); }
+  .super .subl { display: block; font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0;
+                 color: rgba(255,255,255,0.6); margin-top: 10px; }
+  #keys { position: absolute; left: 80px; bottom: 80px; display: flex; gap: 14px; }
+  .key { width: 72px; height: 72px; border-radius: 15px; position: relative;
+         font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui; font-size: 34px; font-weight: 500;
+         display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.94);
+         background: linear-gradient(180deg, rgba(74,74,86,0.78), rgba(48,48,58,0.78));
+         backdrop-filter: blur(16px) saturate(140%);
+         box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.08), 0 4px 0 rgba(10,10,16,0.85), 0 10px 24px rgba(0,0,0,0.4); }
+  .key.v { font-size: 30px; font-weight: 600; }
+
+  #endcard { position: absolute; inset: 0; }
+  #iconGrp { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #iconImg { position: absolute; }
+  .mbar { position: absolute; background: #fff; }
+  .ectext { position: absolute; left: 0; right: 0; text-align: center; font-family: -apple-system, "SF Pro Display", system-ui; }
+  #ecName { font-size: 64px; line-height: 76px; font-weight: 600; letter-spacing: -0.5px; }
+  #ecLine { font-size: 36px; line-height: 44px; font-weight: 400; color: rgba(255,255,255,0.7); }
+  #ecFree { font-size: 24px; line-height: 30px; font-weight: 400; color: rgba(255,255,255,0.5); }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<div id="cam">
+  <!-- Chat (generic messaging app) -->
+  <div class="win" id="chat">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <div class="toolbar">
+      <div class="tbtitle">Sam Rivera<span class="tbsub">Active now</span></div>
+      <div style="margin-left:auto; display:flex; gap:22px; padding-right:22px; color:rgba(255,255,255,0.6)">
+        <span class="sym" data-s="video"></span><span class="sym" data-s="info"></span>
+      </div>
+    </div>
+    <div class="msgs">
+      <div class="stamp">Today 9:38 AM</div>
+      <div class="bubble in">Where are you? 👀</div>
+      <div id="outRow"><div class="bubble out">Running ten minutes late — start without me.</div><div class="delivered">Delivered</div></div>
+    </div>
+    <div class="composer"><div class="field"><span id="chatTxt"></span><span class="caret" data-c="chat"></span><span class="ph" id="chatPh">Message</span></div></div>
+  </div>
+
+  <!-- Mail reply -->
+  <div class="win" id="mail">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <div class="toolbar">
+      <div style="margin-left:92px; color:rgba(255,255,255,0.7)"><span class="sym" data-s="send"></span></div>
+      <div class="tbtitle">Re: Planning session</div>
+      <div style="margin-left:auto; display:flex; gap:22px; padding-right:22px; color:rgba(255,255,255,0.55)">
+        <span class="sym" data-s="paperclip"></span><span class="sym" data-s="textformat"></span>
+      </div>
+    </div>
+    <div class="hdr">
+      <div class="row"><b>To:</b><span class="token">Priya Shah</span></div>
+      <div class="row"><b>Cc:</b></div>
+      <div class="row"><b>Subject:</b>Re: Planning session</div>
+    </div>
+    <div class="body">
+      <div><span id="mailTxt"></span><span class="caret" data-c="mail"></span></div>
+      <div class="quote">On Dec 2, 2026, at 9:12 AM, Priya Shah wrote:
+        <div class="qb">Does Thursday afternoon work for the planning session? I can book the big room.</div></div>
+    </div>
+  </div>
+
+  <!-- Code editor -->
+  <div class="win" id="code">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <div class="toolbar" style="background:#26262B">
+      <div class="tabs">
+        <div class="tab"><span class="sym" data-s="doc" style="color:#7CC7F5"></span>profile.ts</div>
+        <div class="tab dim">net.ts</div>
+      </div>
+    </div>
+    <div class="ed">
+      <div class="ln"><span class="n">1</span><span><span class="k">import</span> { fetchJSON, retry } <span class="k">from</span> <span class="s">"./net"</span>;</span></div>
+      <div class="ln"><span class="n">2</span><span><span class="k">import</span> { showError } <span class="k">from</span> <span class="s">"./ui"</span>;</span></div>
+      <div class="ln"><span class="n">3</span><span> </span></div>
+      <div class="ln"><span class="n">4</span><span><span class="k">export async function</span> <span class="f">loadProfile</span>(id: <span class="t">string</span>) {</span></div>
+      <div class="ln"><span class="n">5</span><span>  <span class="k">const</span> load = () =&gt; <span class="f">fetchJSON</span>(<span class="s">`/api/profile/${id}`</span>);</span></div>
+      <div class="ln cur"><span class="n">6</span><span>  <span class="c" id="codeTxt"></span><span class="caret" data-c="code"></span></span></div>
+      <div class="ln"><span class="n">7</span><span>  <span class="k">return</span> <span class="f">retry</span>(load, { times: <span class="t">1</span>, onFail: showError });</span></div>
+      <div class="ln"><span class="n">8</span><span>}</span></div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="win" id="notes">
+    <div class="tl"><i></i><i></i><i></i></div>
+    <div class="side">
+      <div class="tools"><span class="sym" data-s="sidebar"></span></div>
+      <div class="group">Today</div>
+      <div class="note sel"><b id="nListTitle">New Note</b><span id="nListPrev">No additional text</span></div>
+      <div class="group">Previous 7 Days</div>
+      <div class="note"><b>Q1 planning</b><span>Hiring, roadmap review, budget</span></div>
+      <div class="note"><b>Book notes</b><span>Chapter 4 — on attention</span></div>
+      <div class="note"><b>Groceries</b><span>Oat milk, lemons, rice</span></div>
+    </div>
+    <div class="main">
+      <div class="ntool"><span class="sym" data-s="checklist"></span><span class="sym" data-s="textformat"></span><span class="sym" data-s="compose"></span></div>
+      <div class="doc">
+        <div class="date">December 2, 2026 at 9:41 AM</div>
+        <h1><span id="nTitle"></span><span class="caret" data-c="nTitle"></span></h1>
+        <p><span id="nPara"></span><span class="caret" data-c="nPara"></span></p>
+        <p id="nLine2Row"><span id="nLine2"></span><span class="caret" data-c="nLine2"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recording HUD -->
+  <div id="hud">
+    <div id="hudRec"><span class="sym" id="hudLock" data-s="lock_fill"></span><div id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div id="hudDots"><span class="d" style="left:0;width:5px"></span><span class="d" style="left:5px;width:7px;-webkit-mask-position:-5px 0"></span><span class="d" style="left:12px;width:6px;-webkit-mask-position:-12px 0"></span></div>
+  </div>
+</div>
+
+<div id="mbLayer">
+  <div id="menubar">
+    <span class="apple"></span><span class="app" id="appName">Chat</span>
+    <span class="m">File</span><span class="m">Edit</span><span class="m">View</span><span class="m">Window</span><span class="m">Help</span>
+    <div class="right">
+      <span class="si"><span class="sym" id="vdGlyph" data-s="waveform"></span></span>
+      <span class="si" style="width:18px"><span class="sym" id="wifi" data-s="wifi"></span></span>
+      <span class="si"><span class="sym" data-s="battery"></span></span>
+      <span class="si"><span class="sym" data-s="search"></span></span>
+      <span class="si"><span class="sym" data-s="control"></span></span>
+      <span class="clock">Wed Dec 2&nbsp;&nbsp;9:41 AM</span>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div class="super" id="supA"><span data-w="0">Hold.</span> <span data-w="1">Talk.</span> <span data-w="2">Let go.</span></div>
+  <div class="super" id="supB">Anywhere you type.</div>
+  <div class="super" id="supC">Tap ⌥⌘V. Talk as long as you like.</div>
+  <div class="super" id="supD">Runs on your Mac. Even offline.<span class="subl" id="supDsub">Your voice never leaves it.</span></div>
+  <div id="keys"></div>
+  <div id="endcard">
+    <div id="iconGrp"><img id="iconImg" src="assets/AppIcon-1024.png"></div>
+    <div class="ectext" id="ecName">Voice Dictator</div>
+    <div class="ectext" id="ecLine">Just say it.</div>
+    <div class="ectext" id="ecFree">Free for Mac</div>
+  </div>
+  <div id="morph"></div>
+</div>
+
+<script>
+const FPS = 60, FRAMES = 1680, S = 4 / 3;
+const $ = (id) => document.getElementById(id);
+
+// ---------- easing ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eOut = (u) => 1 - Math.pow(1 - u, 3);
+const eIn = (u) => u * u * u;
+const eIO = (u) => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const sIO = (u) => u * u * (3 - 2 * u); // CA easeInEaseOut-ish
+const ramp = (t, a, b, e = eOut) => e(clamp((t - a) / (b - a)));
+const lerp = (a, b, u) => a + (b - a) * u;
+const fadeIO = (t, a, b, inD = 0.2, outD = 0.15) =>  // ease-out enter, ease-in exit
+  t < a || t >= b ? 0 : Math.min(ramp(t, a, a + inD, eOut), 1 - ramp(t, b - outD, b, eIn));
+
+// ---------- symbols ----------
+let SYM = {};
+function sym(el, name) {
+  if (el.dataset.cur === name) return;
+  el.dataset.cur = name;
+  const m = SYM[name];
+  el.style.setProperty('--m', `url(assets/${name}.png)`);
+  el.style.width = m.w + 'px'; el.style.height = m.h + 'px';
+}
+
+// ---------- text that lands (letter-perfect copy deck) ----------
+const TXT = {
+  chat: 'Running ten minutes late — start without me.',
+  mail: "Sounds great — let's lock in Thursday at 3.",
+  code: '// Retry once, then show the error to the user.',
+  title: 'Ideas for the offsite',
+  para: "Start with the customer, not the roadmap. Three sessions, one decision each. No slides before lunch — and everyone leaves with one thing they'll do on Monday.",
+  line2: 'Works on a plane, too.',
+};
+
+// ---------- dictation takes ----------
+// show: HUD up · rel: key released → transcribing · ins: text inserted (one paste)
+const TAKES = [
+  { id: 'chat',  show: 1.6,  rel: 4.5,   ins: 4.8,  rise: true,  locked: false, speak: [1.9, 4.4],   words: TXT.chat },
+  { id: 'mail',  show: 6.5,  rel: 7.2,   ins: 7.4,  rise: false, locked: false, speak: [6.5, 7.1],   words: TXT.mail,  phase: 0.55 },
+  { id: 'code',  show: 8.0,  rel: 8.7,   ins: 8.9,  rise: false, locked: false, speak: [8.0, 8.6],   words: TXT.code,  phase: 0.3 },
+  { id: 'title', show: 9.5,  rel: 10.2,  ins: 10.4, rise: false, locked: false, speak: [9.5, 10.1],  words: TXT.title, phase: 0.8 },
+  { id: 'para',  show: 11.7, rel: 16.85, ins: 17.2, rise: true,  locked: true,  speak: [11.9, 16.7], words: TXT.para },
+  { id: 'line2', show: 19.6, rel: 21.2,  ins: 21.4, rise: true,  locked: false, speak: [19.8, 21.0], words: TXT.line2 },
+];
+const CHECK = 0.6;
+
+// Deterministic speech envelope → mic level (0..1), then the HUD's 80 ms ease-out.
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function syllables(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return 0;
+  const m = w.replace(/e$/, '').match(/[aeiouy]+/g);
+  return Math.max(1, m ? m.length : 1);
+}
+const LV_DT = 1 / 240;
+function buildLevels(take, seed) {
+  const [a, b] = take.speak;
+  const r = rng(seed);
+  const tokens = take.words.split(/\s+/);
+  const units = []; // {syl, pauseAfter}
+  for (const tok of tokens) {
+    const n = syllables(tok) || 1;
+    for (let i = 0; i < n; i++) units.push({ pause: 0 });
+    const last = units[units.length - 1];
+    if (/[,—]$/.test(tok) || tok === '—') last.pause = 1.6;
+    else if (/[.?!]$/.test(tok)) last.pause = 2.4;
+    else last.pause = 0.25;
+  }
+  const weight = units.reduce((s, u) => s + 1 + u.pause, 0);
+  const unit = (b - a) / weight;
+  const peaks = []; let t = a + unit * 0.4;
+  for (const u of units) { peaks.push({ t: t + (r() - 0.5) * unit * 0.3, A: 0.5 + r() * 0.5, w: unit * (0.32 + r() * 0.12) }); t += unit * (1 + u.pause); }
+  const t0 = take.show - 0.5, t1 = take.ins + 0.1, n = Math.ceil((t1 - t0) / LV_DT);
+  const out = new Float32Array(n);
+  let lv = 0;
+  const k = 1 - Math.exp(-LV_DT / 0.03); // ≈ 80 ms ease-out settle
+  for (let i = 0; i < n; i++) {
+    const tt = t0 + i * LV_DT;
+    let target = 0.03 + 0.02 * Math.sin(tt * 37.1 + seed);  // room tone
+    if (tt >= a - 0.05 && tt <= b + 0.1) for (const p of peaks) {
+      const d = (tt - p.t) / p.w; if (d > -3 && d < 3) target = Math.max(target, p.A * Math.exp(-d * d));
+    }
+    lv += (target - lv) * k; out[i] = lv;
+  }
+  take.lv = { t0, out };
+}
+TAKES.forEach((tk, i) => buildLevels(tk, 7 + i * 101));
+function levelAt(take, t) {
+  const i = Math.round((t - take.lv.t0) / LV_DT);
+  return take.lv.out[clamp(i, 0, take.lv.out.length - 1)];
+}
+// RecordingHUD.WaveformBars.barHeight
+function barHeight(i, level) {
+  const maxH = 20, count = 7, center = (count - 1) / 2;
+  const dist = Math.abs(i - center) / center;
+  const shape = 1.0 - 0.55 * dist;
+  const lvl = Math.max(0.08, level);
+  return maxH * Math.min(1.0, lvl * shape + 0.08);
+}
+
+// ---------- keycaps ----------
+// in/out: visibility window (fade 0.2 in / 0.25 out unless cut) · down/up: pressed interval
+const KEYS = [
+  { keys: ['⌘', '⌃'], in: 1.5, down: 1.5, up: 4.5, out: 4.75, fadeIn: true },
+  { keys: ['⌘', '⌃'], in: 6.5, down: 6.5, up: 7.2, out: 7.45, fadeIn: false },
+  { keys: ['⌘', '⌃'], in: 8.0, down: 8.0, up: 8.7, out: 8.95, fadeIn: false },
+  { keys: ['⌘', '⌃'], in: 9.5, down: 9.5, up: 10.2, out: 10.45, fadeIn: false },
+  { keys: ['⌥', '⌘', 'V'], in: 11.3, down: 11.5, up: 11.65, out: 11.95, fadeIn: true },
+  { keys: ['⌥', '⌘', 'V'], in: 16.6, down: 16.8, up: 16.95, out: 17.25, fadeIn: true },
+  { keys: ['⌘', '⌃'], in: 19.6, down: 19.6, up: 21.2, out: 21.45, fadeIn: true },
+];
+
+// ---------- camera ----------
+function camera(t) {
+  // returns {s, ox, oy} in stage pt
+  if (t >= 1.5 && t < 6.5) {
+    const s = t < 5.7 ? lerp(1, 1.15, ramp(t, 1.5, 4.5, eIO)) : lerp(1.15, 1, ramp(t, 5.7, 6.5, eIO));
+    return { s, ox: 720, oy: 590 };
+  }
+  if (t >= 11.7 && t < 18.0) {
+    const s = t < 17.2 ? lerp(1, 1.12, ramp(t, 11.7, 13.3, eIO)) : lerp(1.12, 1, ramp(t, 17.2, 18.0, eIO));
+    return { s, ox: 720, oy: 696 };
+  }
+  if (t >= 18.5 && t < 20.4) {
+    const s = t < 19.6 ? lerp(1, 1.18, ramp(t, 18.5, 19.3, eIO)) : lerp(1.18, 1, ramp(t, 19.6, 20.4, eIO));
+    return { s, ox: 1268, oy: 0 };
+  }
+  return { s: 1, ox: 720, oy: 405 };
+}
+
+// ---------- end card geometry (frame px) ----------
+const ICON_VIS = 180, ICON_C = ICON_VIS * 1024 / 824, ICON_K = ICON_C / 1024;
+const EC_TOP = 334;
+const ICON_CY = EC_TOP + ICON_VIS / 2;
+const NAME_TOP = EC_TOP + ICON_VIS + 24, LINE_TOP = NAME_TOP + 76 + 18, FREE_TOP = LINE_TOP + 44 + 18;
+const BAR_H = [190, 330, 470, 330, 190];
+const barRect = (i) => ({ x: 960 - ICON_C / 2 + (258 + i * 112) * ICON_K, w: 60 * ICON_K,
+                          cy: ICON_CY, h: BAR_H[i] * ICON_K });
+let CARET0 = null; // S0 compose caret rect in frame px (measured at load)
+
+// ---------- build static DOM bits ----------
+function init(symbols) {
+  SYM = symbols;
+  document.querySelectorAll('.sym[data-s]').forEach((el) => sym(el, el.dataset.s));
+  const img = $('iconImg');
+  Object.assign(img.style, { left: (960 - ICON_C / 2) + 'px', top: (ICON_CY - ICON_C / 2) + 'px', width: ICON_C + 'px', height: ICON_C + 'px' });
+  $('ecName').style.top = NAME_TOP + 'px'; $('ecLine').style.top = LINE_TOP + 'px'; $('ecFree').style.top = FREE_TOP + 'px';
+  const morph = $('morph');
+  for (let i = 0; i < 5; i++) { const b = document.createElement('div'); b.className = 'mbar'; morph.appendChild(b); }
+  renderFrame(0);
+  const r = document.querySelector('.caret[data-c="chat"]').getBoundingClientRect();
+  CARET0 = { x: r.left, y: r.top, w: r.width, h: r.height };
+}
+
+let lastKeys = '';
+function renderKeys(t) {
+  const ev = KEYS.find((k) => t >= k.in && t < k.out);
+  const box = $('keys');
+  const sig = ev ? ev.keys.join('') : '';
+  if (sig !== lastKeys) {
+    box.innerHTML = ev ? ev.keys.map((k) => `<div class="key${k === 'V' ? ' v' : ''}">${k}</div>`).join('') : '';
+    lastKeys = sig;
+  }
+  if (!ev) return;
+  const op = Math.min(ev.fadeIn ? ramp(t, ev.in, ev.in + 0.2) : 1, 1 - ramp(t, ev.out - 0.25, ev.out, eIn));
+  // press = 4 px down + 10 % brighter; release animates back in 100 ms
+  const p = t < ev.down ? 0 : t < ev.up ? ramp(t, ev.down, ev.down + 0.06) : 1 - ramp(t, ev.up, ev.up + 0.1);
+  box.style.opacity = op;
+  for (const k of box.children) {
+    k.style.transform = `translateY(${4 * p}px)`;
+    k.style.filter = `brightness(${1 + 0.1 * p})`;
+    k.style.boxShadow = `inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.08), 0 ${4 - 4 * p}px 0 rgba(10,10,16,0.85), 0 ${10 - 4 * p}px 24px rgba(0,0,0,0.4)`;
+  }
+}
+
+function glyphState(t) {
+  for (const tk of TAKES) {
+    if (t >= tk.show && t < tk.rel) {
+      const ph = ((t - tk.show + (tk.phase || 0) * 2.2) % 2.2), u = ph < 1.1 ? ph / 1.1 : (2.2 - ph) / 1.1;
+      return { s: 'waveform', c: '#FF453A', o: lerp(1, 0.45, sIO(u)) };
+    }
+    if (t >= tk.rel && t < tk.ins) {
+      const ph = (t - tk.rel) % 1.6, u = ph < 0.8 ? ph / 0.8 : (1.6 - ph) / 0.8;
+      return { s: 'waveform', c: 'rgba(235,235,245,0.6)', o: lerp(0.8, 0.5, sIO(u)) };
+    }
+    if (t >= tk.ins && t < tk.ins + CHECK) return { s: 'checkmark', c: '#30D158', o: 1 };
+  }
+  return { s: 'waveform', c: 'rgba(255,255,255,0.92)', o: 1 };
+}
+
+function renderFrame(f) {
+  const t = (f % FRAMES) / FPS;
+  const blinkOn = (t % 1) < 0.5;
+
+  // ----- which window, menu-bar app name -----
+  const win = t < 6.5 || t >= 23.6 ? 'chat' : t < 8.0 ? 'mail' : t < 9.5 ? 'code' : 'notes';
+  const sceneOp = t < 23.3 ? 1 : t < 23.5 ? 1 - ramp(t, 23.3, 23.5, eIn) : t < 27.3 ? 0 : ramp(t, 27.3, 27.5, eOut);
+  for (const id of ['chat', 'mail', 'code', 'notes']) {
+    const el = $(id);
+    el.style.visibility = id === win ? 'visible' : 'hidden';
+    el.style.opacity = sceneOp;
+  }
+  $('appName').textContent = { chat: 'Chat', mail: 'Mail', code: 'Code', notes: 'Notes' }[win];
+  $('mbLayer').style.opacity = sceneOp;
+
+  // ----- camera -----
+  const cam = camera(t);
+  $('cam').style.transform = `scale(${S}) translate(${cam.ox}px, ${cam.oy}px) scale(${cam.s}) translate(${-cam.ox}px, ${-cam.oy}px)`;
+  $('mbLayer').style.transform = `scale(${S}) translate(${cam.ox}px, 0px) scale(${cam.s}) translate(${-cam.ox}px, 0px)`;
+
+  // ----- app content state -----
+  const has = (id) => { const tk = TAKES.find((k) => k.id === id); return t >= tk.ins; };
+  // chat: text lands 4.8, sends at 5.4 (bubble), fresh again for the seam
+  const chatSent = t >= 5.4 && t < 6.5;
+  $('chatTxt').textContent = t >= 4.8 && t < 5.4 ? TXT.chat : '';
+  $('chatPh').style.display = t >= 4.8 && t < 5.4 ? 'none' : '';
+  const outRow = $('outRow');
+  outRow.style.display = chatSent ? '' : 'none';
+  if (chatSent) { const u = ramp(t, 5.4, 5.65); outRow.style.transform = `translateY(${(1 - u) * 14}px)`; outRow.style.opacity = u; }
+  $('mailTxt').textContent = has('mail') ? TXT.mail : '';
+  $('codeTxt').textContent = has('code') ? TXT.code : '';
+  $('nTitle').textContent = has('title') ? TXT.title : '';
+  $('nListTitle').textContent = has('title') ? TXT.title : 'New Note';
+  $('nPara').textContent = has('para') ? TXT.para : '';
+  $('nListPrev').textContent = has('para') ? TXT.para : 'No additional text';
+  $('nLine2').textContent = has('line2') ? TXT.line2 : '';
+  $('nLine2Row').style.display = t >= 19.5 ? '' : 'none';
+
+  // caret: one active slot per window; blink 0.5 on / 0.5 off, on at frame 0
+  const slot = win === 'chat' ? 'chat' : win === 'mail' ? 'mail' : win === 'code' ? 'code'
+             : t < 11.0 ? 'nTitle' : t < 19.5 ? 'nPara' : 'nLine2';
+  const caretAllowed = !(t >= 23.3 && t < 27.5);
+  document.querySelectorAll('.caret').forEach((c) => {
+    c.style.visibility = c.dataset.c === slot && blinkOn && caretAllowed ? 'visible' : 'hidden';
+  });
+
+  // ----- HUD -----
+  const tk = TAKES.find((k) => t >= k.show && t < k.ins);
+  const hud = $('hud');
+  if (!tk || sceneOp === 0) { hud.style.display = 'none'; }
+  else {
+    hud.style.display = 'flex';
+    const u = tk.rise ? ramp(t, tk.show, tk.show + 0.15) : 1;
+    hud.style.opacity = u;
+    hud.style.transform = `translateY(${(1 - u) * 12}px)`;
+    const rec = t < tk.rel;
+    $('hudRec').style.display = rec ? 'flex' : 'none';
+    $('hudDots').style.display = rec ? 'none' : 'block';
+    $('hudLock').style.display = tk.locked ? 'inline-block' : 'none';
+    if (rec) {
+      const lv = levelAt(tk, t);
+      [...$('bars').children].forEach((b, i) => { b.style.height = barHeight(i, lv).toFixed(3) + 'px'; });
+    } else {
+      // .variableColor.iterative: each dot lights in turn
+      const step = Math.floor((t - tk.rel) / 0.12);
+      [...$('hudDots').children].forEach((d, i) => { d.style.opacity = (step % 3) === i ? 1 : 0.35; });
+    }
+  }
+
+  // ----- menu-bar glyph + Wi-Fi -----
+  const g = glyphState(t);
+  sym($('vdGlyph'), g.s);
+  $('vdGlyph').style.color = g.c;
+  $('vdGlyph').style.opacity = g.o;
+  sym($('wifi'), t >= 19.0 && t < 23.6 ? 'wifi_slash' : 'wifi');
+
+  // ----- keycaps -----
+  renderKeys(t);
+
+  // ----- supers (one at a time) -----
+  const A = $('supA');
+  A.style.opacity = t >= 1.5 && t < 6.15 ? 1 - ramp(t, 6.0, 6.15, eIn) : 0;
+  [1.5, 1.9, 4.5].forEach((ts, i) => {
+    const w = A.querySelector(`[data-w="${i}"]`), u = ramp(t, ts, ts + 0.22);
+    w.style.opacity = u; w.style.display = 'inline-block'; w.style.transform = `translateY(${(1 - u) * 8}px)`;
+  });
+  const sup = (el, a, b) => { const o = fadeIO(t, a, b); el.style.opacity = o; el.style.transform = `translateY(${(1 - ramp(t, a, a + 0.22)) * 8}px)`; };
+  sup($('supB'), 6.5, 11.4);
+  sup($('supC'), 11.5, 18.15);
+  sup($('supD'), 19.3, 23.5);
+  $('supDsub').style.opacity = ramp(t, 21.8, 22.02);
+
+  // ----- end card + seam -----
+  const ec = $('endcard');
+  ec.style.display = t >= 23.5 && t < 27.4 ? 'block' : 'none';
+  const morph = $('morph');
+  morph.style.display = 'none';
+  if (t >= 23.5 && t < 27.4) {
+    const iu = ramp(t, 23.5, 23.75);
+    const sc = lerp(0.94, 1, iu);
+    $('iconGrp').style.transform = `translate(960px, ${ICON_CY}px) scale(${sc}) translate(-960px, ${-ICON_CY}px)`;
+    $('iconImg').style.opacity = iu * (1 - ramp(t, 26.8, 27.1, eIO));
+    const words = 1 - ramp(t, 26.8, 27.0, eIn);
+    [['ecName', 23.62], ['ecLine', 23.74], ['ecFree', 23.86]].forEach(([id, ts]) => {
+      const u = ramp(t, ts, ts + 0.25);
+      $(id).style.opacity = u * words; $(id).style.transform = `translateY(${(1 - u) * 10}px)`;
+    });
+  }
+  // the logo's 5 bars become the S0 caret
+  if (t >= 26.8 && t < 27.5) {
+    morph.style.display = 'block';
+    const conv = ramp(t, 27.1, 27.3, eIO);          // converge into one caret-sized line
+    const glide = ramp(t, 27.22, 27.46, eIO);       // glide to the compose-field caret
+    const shadowO = 1 - conv;
+    [...morph.children].forEach((b, i) => {
+      const r = barRect(i);
+      const cx0 = r.x + r.w / 2;
+      const w = lerp(r.w, CARET0.w, conv), h = lerp(r.h, CARET0.h, conv);
+      const cx1 = lerp(cx0, 960, conv), cy1 = r.cy;
+      const cx = lerp(cx1, CARET0.x + CARET0.w / 2, glide), cy = lerp(cy1, CARET0.y + CARET0.h / 2, glide);
+      Object.assign(b.style, { left: (cx - w / 2) + 'px', top: (cy - h / 2) + 'px', width: w + 'px', height: h + 'px',
+        borderRadius: (w / 2) + 'px', background: conv > 0 ? `rgb(${lerp(255, 237, conv)},${lerp(255, 237, conv)},${lerp(255, 240, conv)})` : '#fff',
+        boxShadow: `0 ${10 * ICON_K * shadowO}px ${18 * ICON_K}px rgba(26,26,77,${0.22 * shadowO})` });
+    });
+  }
+}
+
+window.renderFrame = renderFrame;
+window.sceneReady = (async () => {
+  const symbols = await (await fetch('assets/symbols.json')).json();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  // preload masks so the first frame they appear in is complete
+  await Promise.all(Object.keys(symbols).map((n) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = res; im.src = `assets/${n}.png`; })));
+  init(symbols);
+  return true;
+})();
+</script>
+</body>
+</html>
