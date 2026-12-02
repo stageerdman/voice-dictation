@@ -1,0 +1,11 @@
+{
+  "name": "voice-dictation-logo",
+  "private": true,
+  "description": "Renders the logo PNGs and AppIcon.icns from the SVGs.",
+  "scripts": {
+    "export": "bash ../../scripts/export-logo.sh"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
