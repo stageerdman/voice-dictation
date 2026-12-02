@@ -64,9 +64,13 @@ Each phase starts only when the one before is committed.
 
 ## Status tracking
 - [x] Phase 1 — roadmap + candidates — DONE (2026-12-02, Steve).
-- [ ] Phase 2 — explore and pick one.
-- [ ] Phase 3 — erase.
-- [ ] Phase 4 — place and sign off.
+- [x] Phase 2 — explore and pick one — DONE (shortlist of 3, scored on paper; the
+  five-second test with people is still to run).
+- [x] Phase 3 — erase — DONE. **APPROVED:** *Just say it. Your Mac types it.* +
+  *In any app, right where your cursor is. Free and private.*
+- [~] Phase 4 — place and sign off — there's no main page in the repo yet, so the approved
+  copy is saved as [`marketing/one-liner.md`](../../marketing/one-liner.md). It goes on the page
+  when the website is built.
 
 ## Open flag
 The loop video's end card says **Voice Dictator**; the project is

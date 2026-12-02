@@ -47,4 +47,18 @@ Shortlist of 3 (reasons in [`shortlist.md`](shortlist.md)):
 2. **Your voice, typed anywhere.** (#4)
 3. **Type by voice. Every app.** (#11)
 
-The final pick comes from the five-second test.
+### Final pick — APPROVED (Steve, 2026-12-02)
+**Just say it. Your Mac types it.**
+Sub-line: *In any app, right where your cursor is. Free and private.*
+Approved copy: [`marketing/one-liner.md`](../../marketing/one-liner.md).
+
+- **Why it wins:** it's the only line that does both jobs fully. Job 1: "say" → "types"
+  tells a stranger what happens, and "Your Mac" tells them where. Job 2: it opens with
+  the brand line, so the page and the loop video's end card say the same thing.
+- **#4 *Your voice, typed anywhere.*:** the fastest read, but it's passive. Who types?
+  Where is "anywhere"? It needs the sub-line to land, and it leaves the brand line out.
+- **#11 *Type by voice. Every app.*:** the clearest, but it reads like a feature label.
+  It has no person and no brand voice, and "by voice" sounds close to the word "dictation".
+- **Not done:** the five-second test with 3 real people never happened. The pick was
+  scored against the two jobs on paper. Run the test once the page is live. If people
+  can't say "I talk, it types," switch to #11.
