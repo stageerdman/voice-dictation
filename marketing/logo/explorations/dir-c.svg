@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Direction C — "One stroke". A single line: cursive loops, then a sound wave, then flat typed line, ending in a caret. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B7CFF"/>
+      <stop offset="0.55" stop-color="#4A54E8"/>
+      <stop offset="1" stop-color="#2E2CB8"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <path d="M184 556 C216 556 240 500 228 474 C220 458 196 462 196 492 C196 526 216 556 248 556 C288 556 316 500 304 474 C296 458 272 462 272 492 C272 526 292 556 324 556
+           C360 556 372 456 404 456 C436 456 440 676 472 676 C500 676 496 356 528 356 C560 356 556 636 588 636 C616 636 620 556 652 556
+           H788"
+        fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M840 456 V568" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+</svg>

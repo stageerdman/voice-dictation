@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Direction A — "Bridge" (CHOSEN). Cursive loops in, 3-bar voice in the middle, a straight typed line + caret out. One shared baseline (y 556). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B7CFF"/>
+      <stop offset="0.55" stop-color="#4A54E8"/>
+      <stop offset="1" stop-color="#2E2CB8"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <!-- spoken: two cursive loops -->
+  <path d="M184 556 C216 556 252 484 244 452 C238 428 212 432 208 468 C204 508 216 556 252 556 C284 556 320 484 312 452 C306 428 280 432 276 468 C272 508 284 556 324 556"
+        fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- voice: three bars -->
+  <rect x="368" y="412" width="64" height="200" rx="32" fill="#FFFFFF"/>
+  <rect x="480" y="332" width="64" height="360" rx="32" fill="#FFFFFF"/>
+  <rect x="592" y="412" width="64" height="200" rx="32" fill="#FFFFFF"/>
+  <!-- typed: straight line + caret -->
+  <path d="M700 556 H788" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+  <path d="M840 456 V568" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round"/>
+</svg>
