@@ -2,7 +2,8 @@
 // encodes the deliverables with ffmpeg.
 //
 //   node render.js --frame 0 300 1680   → build/frame_0000.png … (1920×1080 stills to check)
-//   node render.js                      → loop.mov (ProRes 422 HQ master), loop.mp4, loop.webm,
+//   node render.js                      → build/master_prores.mov (ProRes 422 HQ master),
+//                                         loop.mov (H.264 high, crf 14), loop.mp4, loop.webm,
 //                                         poster.png, plus a seam check (frame 1680 vs frame 0)
 //   Steps, each resumable:  --chunk 0..6 → build/seg_NN.mov · --assemble → loop.mov + seam check
 //                           --mp4 · --webm · --sizes
@@ -69,6 +70,9 @@ async function stills(frames) {
 // render survives interruptions: finished segments are kept and skipped on the next run.
 const CHUNK = 240, NCHUNKS = Math.ceil(FRAMES / CHUNK);
 const segPath = (i) => path.join(BUILD, `seg_${String(i).padStart(2, '0')}.mov`);
+// ProRes master (~400 MB, too big for git) stays in build/; the committed loop.mov is a
+// near-lossless H.264 QuickTime file made from it.
+const MASTER = path.join(BUILD, 'master_prores.mov');
 const MOV = path.join(ROOT, 'loop.mov');
 
 async function chunk(i) {
@@ -96,7 +100,9 @@ async function chunk(i) {
 async function assemble() {
   const list = path.join(BUILD, 'segments.txt');
   fs.writeFileSync(list, Array.from({ length: NCHUNKS }, (_, i) => `file '${segPath(i)}'`).join('\n') + '\n');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', MOV]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', MASTER]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', MASTER, '-c:v', 'libx264', '-preset', 'slow', '-crf', '14',
+    '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-tag:v', 'avc1', ...TAGS, '-movflags', '+faststart', '-an', MOV]);
   // Seam check: virtual frame 1680 must equal frame 0.
   const { browser, page } = await openScene();
   toStill(await shot(page, FRAMES), path.join(BUILD, 'seam_1680.png'));
@@ -106,13 +112,13 @@ async function assemble() {
 }
 
 function mp4() {
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', MOV, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', MASTER, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
     '-pix_fmt', 'yuv420p', '-profile:v', 'high', ...TAGS, '-movflags', '+faststart', '-an', path.join(ROOT, 'loop.mp4')]);
 }
 
 function webm() {
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', MOV, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '30',
-    '-row-mt', '1', '-cpu-used', '2', '-pix_fmt', 'yuv420p', ...TAGS, '-an', path.join(ROOT, 'loop.webm')]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', MASTER, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '32',
+    '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4', '-threads', '4', '-pix_fmt', 'yuv420p', ...TAGS, '-an', path.join(ROOT, 'loop.webm')]);
 }
 
 function sizes() {
