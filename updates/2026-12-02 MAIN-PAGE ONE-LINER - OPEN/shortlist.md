@@ -1,19 +1,15 @@
 # Main-page one-liner — shortlist
 
-**For:** Phase 2 (cut to 3) · **Owner:** Jony · **Picked from:** the 6 pass lines in [`visitor-question.md`](visitor-question.md)
+**For:** Phase 2 (cut to 3) · **Owner:** Jony · **Erased by:** Eraser · **Test:** does it say "I talk, it types, anywhere."?
 
-## Shortlist (3)
+1. **Say it. Your Mac types it.** (#14)
+   Before: Just say it. Your Mac types it. → 7 → 6 words. Dropped: "Just".
+   Why: You talk, then it types. "Your Mac" tells you where.
 
-1. **Just say it. Your Mac types it.** (#14)
-   It opens with the brand line and closes with a plain result, so the visitor gets "I talk, it types" without a second read. "Your Mac" also tells them where.
+2. **Voice, typed anywhere.** (#4)
+   Before: Your voice, typed anywhere. → 4 → 3 words. Dropped: "Your".
+   Why: Three words: voice, then typed, then anywhere. The logo's "spoken in → typed out".
 
-2. **Your voice, typed anywhere.** (#4)
-   This is the fastest read of the six: four words take you from voice to typed text to anywhere, with nothing to work out. It is the logo's "spoken in → typed out" said as one phrase.
-
-3. **Type with your voice. In every app.** (#11)
-   This is the plainest line and the safest for the "aha": you can't misread it. "Every app" answers where, and unlike "anywhere" it can't be taken to mean the kitchen or the car.
-
-## Left out (and why)
-- **#1 Just say it. It's typed.** #14 is the same idea with a clearer subject ("Your Mac") and also says where.
-- **#3 Talk anywhere. Text appears.** "Anywhere" can mean any place rather than any app. #4 and #11 make the same point without that doubt.
-- **#5 Speak naturally. Get clean text, anywhere you type.** It's too long to take in within two seconds.
+3. **Type by voice. Every app.** (#11)
+   Before: Type with your voice. In every app. → 7 → 5 words. Dropped: "In", "with your" (now "by").
+   Why: The plainest of the three, so nobody misreads it. "Every app" means apps, not places.
