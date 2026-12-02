@@ -1,0 +1,12 @@
+{
+  "name": "voice-dictator-feature-visuals",
+  "private": true,
+  "description": "Renders the feature showcase visuals (marketing/features/visuals.md) from scene.html.",
+  "scripts": {
+    "render": "node render.js",
+    "stills": "node render.js --stills"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
