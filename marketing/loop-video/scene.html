@@ -43,7 +43,7 @@
   #vdGlyph { width: 19px; height: 20px; }
 
   /* ---------- windows ---------- */
-  .win { position: absolute; left: 190px; top: 156px; width: 1060px; height: 504px;
+  .win { position: absolute; left: 190px; top: 216px; width: 1060px; height: 436px;
          border-radius: 12px; background: #1E1E1E; overflow: hidden;
          box-shadow: 0 0 0 0.5px rgba(0,0,0,0.9), inset 0 0 0 0.5px rgba(255,255,255,0.13),
                      0 24px 70px rgba(0,0,0,0.55), 0 6px 18px rgba(0,0,0,0.35); }
@@ -249,7 +249,7 @@
 
 <div id="mbLayer">
   <div id="menubar">
-    <span class="apple"></span><span class="app" id="appName">Chat</span>
+    <span class="app" id="appName">Chat</span>
     <span class="m">File</span><span class="m">Edit</span><span class="m">View</span><span class="m">Window</span><span class="m">Help</span>
     <div class="right">
       <span class="si"><span class="sym" id="vdGlyph" data-s="waveform"></span></span>
@@ -403,7 +403,7 @@ function camera(t) {
   }
   if (t >= 18.5 && t < 20.4) {
     const s = t < 19.6 ? lerp(1, 1.18, ramp(t, 18.5, 19.3, eIO)) : lerp(1.18, 1, ramp(t, 19.6, 20.4, eIO));
-    return { s, ox: 1268, oy: 0 };
+    return { s, ox: 1440, oy: 0, mb: true };
   }
   return { s: 1, ox: 720, oy: 405 };
 }
@@ -486,7 +486,10 @@ function renderFrame(f) {
   // ----- camera -----
   const cam = camera(t);
   $('cam').style.transform = `scale(${S}) translate(${cam.ox}px, ${cam.oy}px) scale(${cam.s}) translate(${-cam.ox}px, ${-cam.oy}px)`;
-  $('mbLayer').style.transform = `scale(${S}) translate(${cam.ox}px, 0px) scale(${cam.s}) translate(${-cam.ox}px, 0px)`;
+  // The menu bar stays pinned and unscaled so its glyph is always readable;
+  // only the S4 push (toward the status items) zooms it.
+  const mbs = cam.mb ? cam.s : 1;
+  $('mbLayer').style.transform = `scale(${S}) translate(${cam.ox}px, 0px) scale(${mbs}) translate(${-cam.ox}px, 0px)`;
 
   // ----- app content state -----
   const has = (id) => { const tk = TAKES.find((k) => k.id === id); return t >= tk.ins; };
