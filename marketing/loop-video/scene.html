@@ -512,9 +512,10 @@ function renderFrame(f) {
   // caret: one active slot per window; blink 0.5 on / 0.5 off, on at frame 0
   const slot = win === 'chat' ? 'chat' : win === 'mail' ? 'mail' : win === 'code' ? 'code'
              : t < 11.0 ? 'nTitle' : t < 19.5 ? 'nPara' : 'nLine2';
-  const caretAllowed = !(t >= 23.3 && t < 27.5);
+  const caretAllowed = !(t >= 23.3 && t < 27.46);
+  const caretHeld = t >= 27.46;   // the morphed logo bar lands as the caret and stays solid into frame 0
   document.querySelectorAll('.caret').forEach((c) => {
-    c.style.visibility = c.dataset.c === slot && blinkOn && caretAllowed ? 'visible' : 'hidden';
+    c.style.visibility = c.dataset.c === slot && (blinkOn || caretHeld) && caretAllowed ? 'visible' : 'hidden';
   });
 
   // ----- HUD -----
@@ -580,7 +581,7 @@ function renderFrame(f) {
     });
   }
   // the logo's 5 bars become the S0 caret
-  if (t >= 26.8 && t < 27.5) {
+  if (t >= 26.8 && t < 27.46) {
     morph.style.display = 'block';
     const conv = ramp(t, 27.1, 27.3, eIO);          // converge into one caret-sized line
     const glide = ramp(t, 27.22, 27.46, eIO);       // glide to the compose-field caret

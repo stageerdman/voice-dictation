@@ -70,7 +70,7 @@ is real and good, but it is **cut from the loop**. One idea per beat.
 
 ## Status tracking
 - [x] Phase 1 — story & storyboard — DONE (2026-12-02, Steve).
-- [ ] Phase 2 — build the shots — Shutter.
-- [ ] Phase 3 — assemble & seam — Shutter.
+- [x] Phase 2 — build the shots — DONE (2026-12-02, Shutter): scripted frame-exact scene `marketing/loop-video/scene.html`.
+- [x] Phase 3 — assemble & seam — DONE (2026-12-02, Shutter): `render.js`, seam check frame 1680 vs 0.
 - [ ] Phase 4 — review & polish — Steve.
-- [ ] Phase 5 — deliver.
+- [x] Phase 5 — deliver — DONE (2026-12-02, Shutter): `marketing/loop-video/loop.mov` (+ mp4, webm, poster, index.html).
