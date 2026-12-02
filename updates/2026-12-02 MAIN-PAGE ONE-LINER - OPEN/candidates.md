@@ -42,4 +42,9 @@ the brand.** Job 1 wins.
   job 1 wins and #9 or #3 takes it.
 
 ## Decision
-_Phase 2 writes the pick here._
+Shortlist of 3 (reasons in [`shortlist.md`](shortlist.md)):
+1. **Just say it. Your Mac types it.** (#14)
+2. **Your voice, typed anywhere.** (#4)
+3. **Type by voice. Every app.** (#11)
+
+The final pick comes from the five-second test.
