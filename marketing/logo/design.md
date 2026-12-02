@@ -1,6 +1,6 @@
 # Logo — design
 
-Serves the two jobs in `updates/2026-12-02 LOGO - OPEN/logo-jobs.md`:
+Serves the two jobs in `updates/2026-12-02 LOGO - DONE/logo-jobs.md`:
 1. Be found at a glance at 16–32 px (Job 1 wins when they clash).
 2. Say "I speak, it types" in one second.
 

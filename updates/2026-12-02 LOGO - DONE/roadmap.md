@@ -1,6 +1,6 @@
 # Logo — roadmap
 
-Goal: a modern logo for Voice Dictator. Voice in the middle, cursive (spoken) text coming in, typed text going out.
+Goal: a modern logo for Voice Dictation. Voice in the middle, cursive (spoken) text coming in, typed text going out.
 Each phase starts only when the one before is committed.
 
 ## Phase 1 — Pick the jobs (Columbo)
