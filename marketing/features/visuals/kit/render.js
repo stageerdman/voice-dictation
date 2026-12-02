@@ -64,7 +64,7 @@ async function clip(page, name, view) {
   const outs = [
     [`${name}.mp4`, ['-vf', 'scale=out_color_matrix=bt709', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
       '-profile:v', 'high', '-tag:v', 'avc1', ...tags, '-movflags', '+faststart']],
-    [`${name}.webm`, ['-vf', 'scale=out_color_matrix=bt709', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '30', '-row-mt', '1',
+    [`${name}.webm`, ['-vf', 'scale=out_color_matrix=bt709', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '30', '-threads', '1', '-fflags', '+bitexact',
       '-pix_fmt', 'yuv420p', ...tags]],
   ];
   for (const [file, args] of outs) {
