@@ -129,8 +129,11 @@ The surprise: the logo turns back into the product.
 | 27.1 | The 5 bars **converge into one thin vertical line** — caret width and height — and glide to the exact caret position of the S0 compose field. |
 | 27.3 | The S0 chat window (incoming bubble, empty field, white menu-bar glyph) fades in behind it. |
 | 27.5 | The line *is* the caret now: it blinks off at 27.5 and on at **28.0 = frame 0**. |
-- **Frame 1679 must be visually identical to frame 0** (same window, same
-  caret position and state, same glyph, no super). Check by diffing them.
+- **Seam convention: the (virtual) frame 1680 ≡ frame 0.** Frame 1679 is the
+  last step *before* frame 0, never a duplicate of it — a duplicated frame
+  shows as a 1/60 s hitch every loop. Check by rendering frame 1680 and diffing
+  it against frame 0 (same window, caret position and blink state, glyph, no
+  super).
 - The S1 outgoing bubble must **not** be in the frame — S0 is the fresh state.
 
 ## Copy deck (every word in the video)
@@ -152,7 +155,10 @@ output style):
 
 ## Done means
 - 28.000 s, 1680 frames, 1920×1080, 60 fps; loops 10× in a browser with no
-  visible seam (frame 1679 ≡ frame 0).
+  visible seam or hitch (virtual frame 1680 ≡ frame 0; no duplicated frame).
+- Every super stays fully readable for at least 1.5 s.
+- The HUD has **7** bars; only the logo has 5. Keep one fixed backdrop behind
+  the HUD in each pushed-in shot (its material blurs what's behind it).
 - Reads completely with the sound off.
 - HUD, glyph states, shortcuts and icon match the spec above exactly.
 - Zero typos; text is crisp at 100 % (no blurry upscaled screenshots).

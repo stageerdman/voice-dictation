@@ -55,7 +55,7 @@ is real and good, but it is **cut from the loop**. One idea per beat.
 - Must read fully **muted** (autoplay); optional music bed loops on the same
   seam.
 - **Done:** a 28.0 s master that loops in a browser `<video loop>` with no jump,
-  flash or pop on 10 consecutive loops.
+  flash, pop or duplicated frame on 10 consecutive loops (frame 1680 ≡ frame 0).
 
 ### Phase 4 — Review & polish (Steve)
 - Frame-by-frame review against the storyboard: timing, typos, type
@@ -64,7 +64,7 @@ is real and good, but it is **cut from the loop**. One idea per beat.
 - **Done:** Steve signs off.
 
 ### Phase 5 — Deliver
-- `loop.mp4` (H.264, ≤ 8 MB), `loop.webm` (VP9), `poster.png` (= frame 0), plus
+- Master `loop.mov` (ProRes 422 HQ, no audio track), `loop.mp4` (H.264, ≤ 8 MB), `loop.webm` (VP9), `poster.png` (= frame 0), plus
   a one-file `index.html` preview that autoplays muted and loops.
 - **Done:** files committed; preview opens and loops on first click.
 
