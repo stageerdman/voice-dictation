@@ -3,8 +3,10 @@
   "private": true,
   "description": "Renders the feature showcase visuals (marketing/features/visuals.md) from scene.html.",
   "scripts": {
-    "render": "node render.js",
-    "stills": "node render.js --stills"
+    "render": "node render.js && node standalone.js",
+    "stills": "node render.js --stills && node standalone.js",
+    "standalone": "node standalone.js",
+    "check:standalone": "node check-standalone.js"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

@@ -40,3 +40,20 @@ npm run render --prefix marketing/features/visuals/kit
 ```
 
 Use `npm run stills …` to render only the PNGs. Rendering is deterministic, and the clips need ffmpeg on your PATH.
+
+## Standalone showcase (one file)
+
+`marketing/features/showcase.standalone.html` is `showcase.html` with every picture and clip inlined as a
+data URI (each clip as WebM + MP4 sources), so you can mail it or open it from any folder, offline, with
+nothing next to it. Don't edit it; edit `showcase.html` and rebuild. Both `render` and `stills` rebuild it at
+the end; to rebuild only the page and then prove it stands alone:
+
+```sh
+npm run standalone --prefix marketing/features/visuals/kit        # no dependencies
+npm run check:standalone --prefix marketing/features/visuals/kit  # copies only that file to an empty temp folder,
+                                                                  # fails on any failed/external request or unloaded
+                                                                  # image/clip, and checks it is pixel-identical
+```
+
+The page uses the system font stack and no scripts, logos or external stylesheets, so pictures and clips are
+all there is to inline; the builder would inline any of those too if they are added.
